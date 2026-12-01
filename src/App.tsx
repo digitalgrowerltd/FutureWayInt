@@ -21,10 +21,10 @@ export default function App() {
   const [activeCountryFilter, setActiveCountryFilter] = useState<string | null>(null);
 
   const scrollToSection = (id: string) => {
-    const el = document.getElementById(id);
-    if (el) {
-      el.scrollIntoView({ behavior: 'smooth' });
-    }
+    // Wait for pending layout changes (e.g. the mobile menu closing) before measuring.
+    requestAnimationFrame(() => {
+      document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
+    });
   };
 
   const handleSelectProgram = (country: string, role?: string) => {

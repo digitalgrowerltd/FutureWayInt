@@ -1,4 +1,4 @@
-import { FormEvent, useEffect, useState } from 'react';
+import { FormEvent, useEffect, useRef, useState } from 'react';
 import {
   AlertCircle,
   Check,
@@ -40,6 +40,14 @@ export function ConsultationSection({
   const [errors, setErrors] = useState<FormErrors>({});
   const [submitted, setSubmitted] = useState(false);
   const [copiedPhone, setCopiedPhone] = useState(false);
+  const successHeadingRef = useRef<HTMLHeadingElement>(null);
+
+  useEffect(() => {
+    if (submitted) {
+      successHeadingRef.current?.focus({ preventScroll: true });
+      successHeadingRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }, [submitted]);
 
   const activeProgram = VISA_PROGRAMS.find((p) => p.country === selectedCountry);
   const availableRoles = activeProgram ? activeProgram.roles : [];
@@ -183,7 +191,11 @@ export function ConsultationSection({
                       aria-hidden="true"
                     />
                     <div>
-                      <h3 className="font-display text-xl font-bold text-white">
+                      <h3
+                        ref={successHeadingRef}
+                        tabIndex={-1}
+                        className="font-display text-xl font-bold text-white scroll-mt-24 focus:outline-none"
+                      >
                         Consultation Request Prepared
                       </h3>
                       <p className="text-sm sm:text-base text-slate-200 mt-1 leading-relaxed">
@@ -281,13 +293,18 @@ export function ConsultationSection({
                           if (errors.fullName) setErrors((prev) => ({ ...prev, fullName: undefined }));
                         }}
                         placeholder="e.g. Md. Karim Hossain"
+                        autoComplete="name"
                         aria-invalid={Boolean(errors.fullName)}
+                        aria-describedby={errors.fullName ? 'applicant-name-error' : undefined}
                         className={`w-full px-3.5 py-2.5 text-sm bg-[#071A2E] border rounded-lg text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#F5B82E] ${
                           errors.fullName ? 'border-red-400' : 'border-[#265682]'
                         }`}
                       />
                       {errors.fullName && (
-                        <p className="mt-1.5 flex items-center gap-1.5 text-xs font-medium text-red-300">
+                        <p
+                          id="applicant-name-error"
+                          className="mt-1.5 flex items-center gap-1.5 text-xs font-medium text-red-300"
+                        >
                           <AlertCircle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                           <span>{errors.fullName}</span>
                         </p>
@@ -310,13 +327,18 @@ export function ConsultationSection({
                           if (errors.phone) setErrors((prev) => ({ ...prev, phone: undefined }));
                         }}
                         placeholder="+880 1XXX-XXXXXX"
+                        autoComplete="tel"
                         aria-invalid={Boolean(errors.phone)}
+                        aria-describedby={errors.phone ? 'applicant-phone-error' : undefined}
                         className={`w-full px-3.5 py-2.5 text-sm bg-[#071A2E] border rounded-lg text-white placeholder:text-slate-400 font-mono tabular-nums focus:outline-none focus:ring-2 focus:ring-[#F5B82E] ${
                           errors.phone ? 'border-red-400' : 'border-[#265682]'
                         }`}
                       />
                       {errors.phone && (
-                        <p className="mt-1.5 flex items-center gap-1.5 text-xs font-medium text-red-300">
+                        <p
+                          id="applicant-phone-error"
+                          className="mt-1.5 flex items-center gap-1.5 text-xs font-medium text-red-300"
+                        >
                           <AlertCircle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                           <span>{errors.phone}</span>
                         </p>

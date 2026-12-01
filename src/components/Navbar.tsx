@@ -44,10 +44,10 @@ export function Navbar({
   const scrollToSection = (selector: string) => {
     setOpenDropdown(null);
     setMobileOpen(false);
-    const target = document.querySelector(selector);
-    if (target) {
-      target.scrollIntoView({ behavior: 'smooth' });
-    }
+    // Wait for the mobile drawer to collapse so the target position is measured correctly.
+    requestAnimationFrame(() => {
+      document.querySelector(selector)?.scrollIntoView({ behavior: 'smooth' });
+    });
   };
 
   return (
@@ -318,6 +318,7 @@ export function Navbar({
               onClick={() =>
                 setMobileSection((prev) => (prev === 'services' ? null : 'services'))
               }
+              aria-expanded={mobileSection === 'services'}
               className="w-full flex items-center justify-between px-3 py-2.5 text-base font-semibold text-white hover:bg-[#132E53] rounded-lg cursor-pointer"
             >
               <span>Our Services</span>
@@ -354,6 +355,7 @@ export function Navbar({
               onClick={() =>
                 setMobileSection((prev) => (prev === 'country' ? null : 'country'))
               }
+              aria-expanded={mobileSection === 'country'}
               className="w-full flex items-center justify-between px-3 py-2.5 text-base font-semibold text-white hover:bg-[#132E53] rounded-lg cursor-pointer"
             >
               <span>Country</span>
@@ -389,6 +391,7 @@ export function Navbar({
               onClick={() =>
                 setMobileSection((prev) => (prev === 'guidance' ? null : 'guidance'))
               }
+              aria-expanded={mobileSection === 'guidance'}
               className="w-full flex items-center justify-between px-3 py-2.5 text-base font-semibold text-white hover:bg-[#132E53] rounded-lg cursor-pointer"
             >
               <span>Our Special Guidance</span>
